@@ -1,6 +1,6 @@
 import { leerId } from '../utils/parametros.js'
 
-export function crearJugadoresController(servicio) {
+export function crearJugadoresController(servicio, rangoServicio) {
   return {
     async listar(req, res) {
       res.json(await servicio.listar())
@@ -26,6 +26,10 @@ export function crearJugadoresController(servicio) {
 
     async iniciarSesion(req, res) {
       res.json(await servicio.iniciarSesion(req.body?.riotId))
+    },
+
+    async rango(req, res) {
+      res.json(await rangoServicio.obtenerRango(leerId(req.params.id)))
     },
   }
 }

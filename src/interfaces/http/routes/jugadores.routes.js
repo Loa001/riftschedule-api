@@ -7,6 +7,7 @@ export function crearJugadoresRouter(controlador) {
   router.post('/', controlador.crear)
   router.post('/sesion', controlador.iniciarSesion)
   router.get('/:id', controlador.obtener)
+  router.get('/:id/rango', controlador.rango)
   router.put('/:id', controlador.actualizar)
   router.delete('/:id', controlador.eliminar)
 

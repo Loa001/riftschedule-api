@@ -7,6 +7,8 @@ import { jugadorRepository } from './infrastructure/repositories/PgJugadorReposi
 import { equipoRepository } from './infrastructure/repositories/PgEquipoRepository.js'
 import { crearJugadorService } from './application/jugadores/JugadorService.js'
 import { crearEquipoService } from './application/equipos/EquipoService.js'
+import { crearRangoService } from './application/jugadores/RangoService.js'
+import { crearRiotCliente } from './infrastructure/riot/RiotApiClient.js'
 import { crearJugadoresController } from './interfaces/http/controllers/jugadores.controller.js'
 import { crearEquiposController } from './interfaces/http/controllers/equipos.controller.js'
 import { crearJugadoresRouter } from './interfaces/http/routes/jugadores.routes.js'
@@ -25,9 +27,11 @@ export function crearApp() {
   // Composición de dependencias: repositorios → servicios → controladores → rutas
   const jugadorService = crearJugadorService(jugadorRepository)
   const equipoService = crearEquipoService(equipoRepository, jugadorRepository)
+  const riotCliente = crearRiotCliente(process.env.RIOT_API_KEY)
+  const rangoService = crearRangoService(jugadorRepository, riotCliente)
 
   app.use('/api/salud', saludRouter)
-  app.use('/api/jugadores', crearJugadoresRouter(crearJugadoresController(jugadorService)))
+  app.use('/api/jugadores', crearJugadoresRouter(crearJugadoresController(jugadorService, rangoService)))
   app.use('/api/equipos', crearEquiposRouter(crearEquiposController(equipoService)))
 
   app.use((req, res) => {
