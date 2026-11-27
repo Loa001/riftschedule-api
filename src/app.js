@@ -5,14 +5,18 @@ import { manejarErrores } from './interfaces/http/middlewares/manejarErrores.js'
 
 import { jugadorRepository } from './infrastructure/repositories/PgJugadorRepository.js'
 import { equipoRepository } from './infrastructure/repositories/PgEquipoRepository.js'
-import { crearJugadorService } from './application/jugadores/JugadorService.js'
-import { crearEquipoService } from './application/equipos/EquipoService.js'
-import { crearRangoService } from './application/jugadores/RangoService.js'
+import { entrenamientoRepository } from './infrastructure/repositories/PgEntrenamientoRepository.js'
 import { crearRiotCliente } from './infrastructure/riot/RiotApiClient.js'
+import { crearJugadorService } from './application/jugadores/JugadorService.js'
+import { crearRangoService } from './application/jugadores/RangoService.js'
+import { crearEquipoService } from './application/equipos/EquipoService.js'
+import { crearEntrenamientoService } from './application/entrenamientos/EntrenamientoService.js'
 import { crearJugadoresController } from './interfaces/http/controllers/jugadores.controller.js'
 import { crearEquiposController } from './interfaces/http/controllers/equipos.controller.js'
+import { crearEntrenamientosController } from './interfaces/http/controllers/entrenamientos.controller.js'
 import { crearJugadoresRouter } from './interfaces/http/routes/jugadores.routes.js'
 import { crearEquiposRouter } from './interfaces/http/routes/equipos.routes.js'
+import { crearEntrenamientosRouter } from './interfaces/http/routes/entrenamientos.routes.js'
 
 export function crearApp() {
   const app = express()
@@ -29,10 +33,12 @@ export function crearApp() {
   const equipoService = crearEquipoService(equipoRepository, jugadorRepository)
   const riotCliente = crearRiotCliente(process.env.RIOT_API_KEY)
   const rangoService = crearRangoService(jugadorRepository, riotCliente)
+  const entrenamientoService = crearEntrenamientoService(entrenamientoRepository, equipoRepository)
 
   app.use('/api/salud', saludRouter)
   app.use('/api/jugadores', crearJugadoresRouter(crearJugadoresController(jugadorService, rangoService)))
   app.use('/api/equipos', crearEquiposRouter(crearEquiposController(equipoService)))
+  app.use('/api/entrenamientos', crearEntrenamientosRouter(crearEntrenamientosController(entrenamientoService)))
 
   app.use((req, res) => {
     res.status(404).json({ mensaje: 'Ruta no encontrada.' })
