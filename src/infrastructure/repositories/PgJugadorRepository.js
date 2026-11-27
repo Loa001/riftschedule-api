@@ -4,10 +4,18 @@ const COLUMNAS = `id, nombre, riot_id AS "riotId", posicion, servidor, creado_en
 
 export const jugadorRepository = {
   async listar() {
-    const { rows } = await pool.query(`SELECT ${COLUMNAS} FROM jugadores ORDER BY creado_en DESC`)
+    const { rows } = await pool.query(
+      `SELECT j.id, j.nombre, j.riot_id AS "riotId", j.posicion, j.servidor, j.creado_en AS "creadoEn",
+              eq.id AS "equipoId", eq.nombre AS "equipoNombre", eq.etiqueta AS "equipoEtiqueta",
+              ej.posicion AS "posicionEquipo"
+       FROM jugadores j
+       LEFT JOIN equipo_jugadores ej ON ej.jugador_id = j.id
+       LEFT JOIN equipos eq ON eq.id = ej.equipo_id
+       ORDER BY j.creado_en DESC`
+    )
     return rows
   },
-
+  
   async buscarPorId(id) {
     const { rows } = await pool.query(`SELECT ${COLUMNAS} FROM jugadores WHERE id = $1`, [id])
     return rows[0] ?? null
