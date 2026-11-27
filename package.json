@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "API REST de RiftSchedule (Node.js, Express, PostgreSQL)",
   "type": "module",
+   "engines": {
+    "node": ">=22.12"
+  },
   "main": "src/index.js",
   "scripts": {
     "dev": "node --watch src/index.js",
