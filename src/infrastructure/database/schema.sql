@@ -55,3 +55,10 @@ CREATE TABLE IF NOT EXISTS asistencias (
   actualizado_en   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (entrenamiento_id, jugador_id)
 );
+
+CREATE TABLE IF NOT EXISTS disponibilidades (
+  jugador_id INTEGER  NOT NULL REFERENCES jugadores(id) ON DELETE CASCADE,
+  dia_semana SMALLINT NOT NULL CHECK (dia_semana BETWEEN 0 AND 6),
+  hora       SMALLINT NOT NULL CHECK (hora BETWEEN 0 AND 23),
+  PRIMARY KEY (jugador_id, dia_semana, hora)
+);
